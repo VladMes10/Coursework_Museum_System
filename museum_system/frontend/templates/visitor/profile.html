@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Мій профіль{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Профіль -->
+        <div class="col-lg-4 mb-4">
+            <div class="card glass-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="profile-avatar mb-4">
+                        <i class="bi bi-person-circle" style="font-size: 6rem; color: var(--accent-primary);"></i>
+                    </div>
+                    
+                    <h3 class="mb-1">{{ visitor.name }}</h3>
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-envelope me-2"></i>{{ visitor.email }}
+                    </p>
+                    
+                    <div class="visitor-type-badge mb-4">
+                        {% set type_lower = visitor.type | lower if visitor.type else 'regular' %}
+                        {% set type_icons = {'regular': 'person', 'student': 'mortarboard', 'pensioner': 'heart', 'child': 'emoji-smile', 'vip': 'star', 'group': 'people'} %}
+                        {% set type_names = {'regular': 'Звичайний', 'student': 'Студент', 'pensioner': 'Пенсіонер', 'child': 'Дитина', 'vip': 'VIP', 'group': 'Група'} %}
+                        <span class="badge bg-accent-gradient px-3 py-2">
+                            <i class="bi bi-{{ type_icons.get(type_lower, 'person') }} me-2"></i>
+                            {{ type_names.get(type_lower, visitor.typeName | default('Відвідувач')) }}
+                        </span>
+                    </div>
+                    
+                    {% if visitor.phone %}
+                    <p class="text-muted">
+                        <i class="bi bi-telephone me-2"></i>{{ visitor.phone }}
+                    </p>
+                    {% endif %}
+                    
+                    <hr class="my-4">
+                    
+                    <div class="ticket-price-info mb-4">
+                        <h6 class="text-muted mb-2">Ваша ціна квитка</h6>
+                        <div class="price-display">
+                            <span class="price-value">{{ ticket_price }}</span>
+                            <span class="price-currency">грн</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-light">
+                            <i class="bi bi-pencil me-2"></i>Редагувати профіль
+                        </a>
+                        <a href="{{ url_for('tickets_page') }}" class="btn btn-accent">
+                            <i class="bi bi-ticket-perforated me-2"></i>Купити квиток
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Мої екскурсії -->
+        <div class="col-lg-8">
+            <div class="card glass-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-check me-2"></i>Мої екскурсії
+                    </h5>
+                    <a href="{{ url_for('tours_list') }}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-plus me-1"></i>Записатися
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if my_tours %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Назва</th>
+                                    <th>Дата</th>
+                                    <th>Тривалість</th>
+                                    <th>Статус</th>
+                                    <th>Дії</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tour in my_tours %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('tours_detail', id=tour.id) }}" class="text-light text-decoration-none">
+                                            {{ tour.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ tour.dateTime | default('Не визначено') }}</td>
+                                    <td>{{ tour.duration }} хв</td>
+                                    <td>
+                                        {% set status_lower = tour.status | lower %}
+                                        {% set status_colors = {'scheduled': 'success', 'in_progress': 'warning', 'completed': 'secondary', 'cancelled': 'danger'} %}
+                                        {% set status_names = {'scheduled': 'Заплановано', 'in_progress': 'Йде', 'completed': 'Завершено', 'cancelled': 'Скасовано'} %}
+                                        <span class="badge bg-{{ status_colors.get(status_lower, 'secondary') }}">
+                                            {{ status_names.get(status_lower, tour.statusName | default(tour.status)) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if status_lower == 'scheduled' %}
+                                        <form action="{{ url_for('cancel_tour', tour_id=tour.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="return confirm('Скасувати бронювання?')">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar-x" style="font-size: 4rem; color: var(--text-secondary);"></i>
+                        <h5 class="mt-3 text-muted">Ви ще не записані на жодну екскурсію</h5>
+                        <p class="text-muted mb-4">Перегляньте доступні екскурсії та запишіться на цікаву вам</p>
+                        <a href="{{ url_for('tours_list') }}" class="btn btn-accent">
+                            <i class="bi bi-search me-2"></i>Переглянути екскурсії
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Швидкі дії -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <a href="{{ url_for('exhibits_list') }}" class="card glass-card quick-action-card h-100 text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-gem" style="font-size: 2.5rem; color: var(--accent-primary);"></i>
+                            <h6 class="mt-3 mb-0 text-light">Експонати</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ url_for('halls_list') }}" class="card glass-card quick-action-card h-100 text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-columns-gap" style="font-size: 2.5rem; color: var(--accent-secondary);"></i>
+                            <h6 class="mt-3 mb-0 text-light">Зали</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ url_for('my_tickets') }}" class="card glass-card quick-action-card h-100 text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-ticket-perforated" style="font-size: 2.5rem; color: #4CAF50;"></i>
+                            <h6 class="mt-3 mb-0 text-light">Мої квитки</h6>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-accent-gradient {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    }
+    
+    .price-display {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+    
+    .price-display .price-currency {
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+    
+    .quick-action-card {
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-primary);
+    }
+</style>
+{% endblock %}

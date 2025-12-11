@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Відвідувачі - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people" style="color: var(--accent);"></i> Відвідувачі</h2>
+        <a href="{{ url_for('visitors.create_visitor') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Додати
+        </a>
+    </div>
+    
+    <!-- Фільтри -->
+    <div class="card glass-card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="searchVisitors" placeholder="Пошук відвідувачів...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="filterVisitorType">
+                        <option value="">Всі типи</option>
+                        <option value="individual">Індивідуальний</option>
+                        <option value="group">Група</option>
+                        <option value="student">Студент</option>
+                        <option value="vip">VIP</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <span class="text-muted">Знайдено: <strong id="visitorsCount">{{ visitors|length }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if visitors %}
+    <div class="entity-grid" id="visitorsList">
+        {% for visitor in visitors %}
+        <div class="entity-card animate-in visitor-card"
+             data-name="{{ visitor.name | lower }}"
+             data-type="{{ visitor.visitorType | default('individual') | lower }}">
+            <div class="entity-card-header">
+                <h5>{{ visitor.name }}</h5>
+            </div>
+            <div class="entity-card-body">
+                <div class="entity-meta">
+                    <span class="badge badge-emerald">{{ visitor.typeName }}</span>
+                    {% if visitor.email %}
+                    <span class="entity-meta-item">
+                        <i class="bi bi-envelope"></i> {{ visitor.email }}
+                    </span>
+                    {% endif %}
+                </div>
+                {% if visitor.phone %}
+                <p class="entity-meta-item mt-2">
+                    <i class="bi bi-phone"></i> {{ visitor.phone }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="entity-card-footer">
+                <a href="{{ url_for('visitors.visitor_detail', visitor_id=visitor.id) }}" class="btn btn-sm btn-secondary">
+                    <i class="bi bi-eye"></i> Детальніше
+                </a>
+                <a href="{{ url_for('visitors.edit_visitor', visitor_id=visitor.id) }}" class="btn btn-sm btn-outline">
+                    <i class="bi bi-pencil"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <h4>Відвідувачів поки немає</h4>
+        <p>Зареєструйте першого відвідувача</p>
+        <a href="{{ url_for('visitors.create_visitor') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Додати відвідувача
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

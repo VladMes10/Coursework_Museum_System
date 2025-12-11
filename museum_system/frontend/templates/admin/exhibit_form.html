@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редагувати' if exhibit else 'Додати' }} експонат{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-{{ 'pencil' if exhibit else 'plus-circle' }} me-2"></i>
+                        {{ 'Редагувати експонат' if exhibit else 'Додати новий експонат' }}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label for="name" class="form-label">Назва *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ exhibit.name if exhibit else '' }}" required>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <label for="description" class="form-label">Опис</label>
+                                <textarea class="form-control" id="description" name="description" rows="4">{{ exhibit.description if exhibit else '' }}</textarea>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="author" class="form-label">Автор</label>
+                                <input type="text" class="form-control" id="author" name="author" 
+                                       value="{{ exhibit.author if exhibit else '' }}" placeholder="Невідомий">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Категорія</label>
+                                {% set cat_lower = exhibit.category | lower if exhibit and exhibit.category else 'artifact' %}
+                                <select class="form-select" id="category" name="category">
+                                    <option value="PAINTING" {{ 'selected' if cat_lower == 'painting' else '' }}>Живопис</option>
+                                    <option value="SCULPTURE" {{ 'selected' if cat_lower == 'sculpture' else '' }}>Скульптура</option>
+                                    <option value="ARTIFACT" {{ 'selected' if cat_lower == 'artifact' else '' }}>Артефакт</option>
+                                    <option value="DOCUMENT" {{ 'selected' if cat_lower == 'document' else '' }}>Документ</option>
+                                    <option value="PHOTOGRAPH" {{ 'selected' if cat_lower == 'photograph' else '' }}>Фотографія</option>
+                                    <option value="JEWELRY" {{ 'selected' if cat_lower == 'jewelry' else '' }}>Ювелірні вироби</option>
+                                    <option value="WEAPON" {{ 'selected' if cat_lower == 'weapon' else '' }}>Зброя</option>
+                                    <option value="CLOTHING" {{ 'selected' if cat_lower == 'clothing' else '' }}>Одяг</option>
+                                    <option value="FURNITURE" {{ 'selected' if cat_lower == 'furniture' else '' }}>Меблі</option>
+                                    <option value="OTHER" {{ 'selected' if cat_lower == 'other' else '' }}>Інше</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="year" class="form-label">Рік створення</label>
+                                <input type="number" class="form-control" id="year" name="year" 
+                                       value="{{ exhibit.creationYear if exhibit else '' }}" min="-5000" max="2025">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="hallId" class="form-label">Зал</label>
+                                <select class="form-select" id="hallId" name="hallId">
+                                    <option value="0">Не визначено</option>
+                                    {% for hall in halls %}
+                                    <option value="{{ hall.id }}" {{ 'selected' if exhibit and exhibit.hallId == hall.id else '' }}>
+                                        {{ hall.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="value" class="form-label">Вартість (грн)</label>
+                                <input type="number" class="form-control" id="value" name="value" 
+                                       value="{{ exhibit.value if exhibit else '' }}" min="0" step="1000">
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-accent flex-fill">
+                                <i class="bi bi-check-circle me-2"></i>{{ 'Зберегти' if exhibit else 'Створити' }}
+                            </button>
+                            <a href="{{ url_for('admin_exhibits') }}" class="btn btn-outline-light flex-fill">
+                                <i class="bi bi-x-circle me-2"></i>Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

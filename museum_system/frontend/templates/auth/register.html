@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Реєстрація{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card glass-card">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="auth-icon mb-3">
+                            <i class="bi bi-person-plus" style="font-size: 4rem; color: var(--accent-secondary);"></i>
+                        </div>
+                        <h2 class="card-title">Реєстрація</h2>
+                        <p class="text-muted">Створіть акаунт для бронювання екскурсій та покупки квитків</p>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Ім'я та прізвище *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                           placeholder="Олександр Коваленко" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           placeholder="example@email.com" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Телефон</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       placeholder="+380 XX XXX XX XX">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Пароль *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           placeholder="Мінімум 6 символів" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="password_confirm" class="form-label">Підтвердження пароля *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock-check"></i></span>
+                                    <input type="password" class="form-control" id="password_confirm" name="password_confirm" 
+                                           placeholder="Повторіть пароль" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="type" class="form-label">Тип відвідувача</label>
+                            <select class="form-select" id="type" name="type">
+                                <option value="REGULAR">Звичайний ({{ ticket_prices.regular }} грн)</option>
+                                <option value="STUDENT">Студент ({{ ticket_prices.student }} грн)</option>
+                                <option value="PENSIONER">Пенсіонер ({{ ticket_prices.pensioner }} грн)</option>
+                                <option value="CHILD">Дитина ({{ ticket_prices.child }} грн)</option>
+                                <option value="VIP">VIP ({{ ticket_prices.vip }} грн)</option>
+                                <option value="GROUP">Група ({{ ticket_prices.group }} грн)</option>
+                            </select>
+                            <small class="text-muted">Від типу залежить вартість вхідного квитка</small>
+                        </div>
+                        
+                        <!-- Ціни -->
+                        <div class="price-info mb-4">
+                            <h6 class="mb-3"><i class="bi bi-tags me-2"></i>Вартість квитків</h6>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge">
+                                        <span class="type">Звичайний</span>
+                                        <span class="price">{{ ticket_prices.regular }} грн</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge student">
+                                        <span class="type">Студент</span>
+                                        <span class="price">{{ ticket_prices.student }} грн</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge pensioner">
+                                        <span class="type">Пенсіонер</span>
+                                        <span class="price">{{ ticket_prices.pensioner }} грн</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge child">
+                                        <span class="type">Дитина</span>
+                                        <span class="price">{{ ticket_prices.child }} грн</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge vip">
+                                        <span class="type">VIP</span>
+                                        <span class="price">{{ ticket_prices.vip }} грн</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="price-badge group">
+                                        <span class="type">Група</span>
+                                        <span class="price">{{ ticket_prices.group }} грн</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-accent w-100 py-2 mb-3">
+                            <i class="bi bi-check-circle me-2"></i>Зареєструватися
+                        </button>
+                        
+                        <div class="text-center">
+                            <span class="text-muted">Вже маєте акаунт?</span>
+                            <a href="{{ url_for('login') }}" class="text-accent ms-2">Увійти</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--glass-border);
+        color: var(--text-secondary);
+    }
+    
+    .price-info {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+    
+    .price-badge {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        padding: 0.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .price-badge:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .price-badge .type {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+    
+    .price-badge .price {
+        display: block;
+        font-weight: 600;
+        color: var(--accent-primary);
+    }
+    
+    .price-badge.vip {
+        border-color: #ffd700;
+    }
+    .price-badge.vip .price {
+        color: #ffd700;
+    }
+    
+    .price-badge.student .price {
+        color: var(--accent-secondary);
+    }
+    
+    .price-badge.child .price {
+        color: #4CAF50;
+    }
+    
+    .text-accent {
+        color: var(--accent-primary);
+    }
+</style>
+{% endblock %}

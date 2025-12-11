@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редагувати' if hall else 'Створити' }} зал - Адмін{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Адмін</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin_halls') }}">Зали</a></li>
+            <li class="breadcrumb-item active">{{ 'Редагувати' if hall else 'Створити' }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-{{ 'pencil' if hall else 'plus-circle' }} me-2"></i>
+                        {{ 'Редагувати зал' if hall else 'Новий зал' }}
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Назва залу *</label>
+                                <input type="text" name="name" class="form-control" 
+                                       value="{{ hall.name if hall else '' }}" required
+                                       placeholder="Введіть назву залу">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Опис</label>
+                                <textarea name="description" class="form-control" rows="3"
+                                          placeholder="Опис залу...">{{ hall.description if hall else '' }}</textarea>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Поверх</label>
+                                <input type="number" name="floor" class="form-control" 
+                                       value="{{ hall.floor if hall else 1 }}" min="1" max="10">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Місткість</label>
+                                <input type="number" name="capacity" class="form-control" 
+                                       value="{{ hall.capacity if hall else 50 }}" min="1" max="500">
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>{{ 'Зберегти' if hall else 'Створити' }}
+                            </button>
+                            <a href="{{ url_for('admin_halls') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-2"></i>Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

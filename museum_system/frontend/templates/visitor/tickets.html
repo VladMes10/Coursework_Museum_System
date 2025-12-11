@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Купити квиток{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="text-center mb-5">
+                <i class="bi bi-ticket-perforated me-2"></i>Купити квиток
+            </h2>
+            
+            {% set user_type_lower = user_type | lower if user_type else 'regular' %}
+            <!-- Картки з цінами -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card {{ 'active' if user_type_lower == 'regular' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-person" style="font-size: 2.5rem; color: var(--accent-primary);"></i>
+                            <h5 class="mt-3">Звичайний</h5>
+                            <div class="price">{{ ticket_prices.regular }} <small>грн</small></div>
+                            <p class="text-muted small mb-0">Стандартний вхідний квиток</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card {{ 'active' if user_type_lower == 'student' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-mortarboard" style="font-size: 2.5rem; color: var(--accent-secondary);"></i>
+                            <h5 class="mt-3">Студент</h5>
+                            <div class="price student">{{ ticket_prices.student }} <small>грн</small></div>
+                            <p class="text-muted small mb-0">Потрібен студентський квиток</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card {{ 'active' if user_type_lower == 'pensioner' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-heart" style="font-size: 2.5rem; color: #e91e63;"></i>
+                            <h5 class="mt-3">Пенсіонер</h5>
+                            <div class="price pensioner">{{ ticket_prices.pensioner }} <small>грн</small></div>
+                            <p class="text-muted small mb-0">Потрібне пенсійне посвідчення</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card {{ 'active' if user_type_lower == 'child' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-emoji-smile" style="font-size: 2.5rem; color: #4CAF50;"></i>
+                            <h5 class="mt-3">Дитина</h5>
+                            <div class="price child">{{ ticket_prices.child }} <small>грн</small></div>
+                            <p class="text-muted small mb-0">Діти до 14 років</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card vip {{ 'active' if user_type_lower == 'vip' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-star-fill" style="font-size: 2.5rem; color: #ffd700;"></i>
+                            <h5 class="mt-3">VIP</h5>
+                            <div class="price vip-price">{{ ticket_prices.vip }} <small>грн</small></div>
+                            <p class="text-muted small mb-0">Персональний екскурсовод</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card glass-card ticket-card {{ 'active' if user_type_lower == 'group' else '' }}">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-people" style="font-size: 2.5rem; color: #9c27b0;"></i>
+                            <h5 class="mt-3">Групова</h5>
+                            <div class="price group">{{ ticket_prices.group }} <small>грн/особа</small></div>
+                            <p class="text-muted small mb-0">Група від 10 осіб</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Форма покупки -->
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-cart me-2"></i>Оформити покупку
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('buy_ticket') }}" id="ticketForm">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label for="ticket_type" class="form-label">Тип квитка</label>
+                                <select class="form-select" id="ticket_type" name="ticket_type" onchange="updateTotal()">
+                                    <option value="regular" data-price="{{ ticket_prices.regular }}" {{ 'selected' if user_type_lower == 'regular' else '' }}>Звичайний - {{ ticket_prices.regular }} грн</option>
+                                    <option value="student" data-price="{{ ticket_prices.student }}" {{ 'selected' if user_type_lower == 'student' else '' }}>Студент - {{ ticket_prices.student }} грн</option>
+                                    <option value="pensioner" data-price="{{ ticket_prices.pensioner }}" {{ 'selected' if user_type_lower == 'pensioner' else '' }}>Пенсіонер - {{ ticket_prices.pensioner }} грн</option>
+                                    <option value="child" data-price="{{ ticket_prices.child }}" {{ 'selected' if user_type_lower == 'child' else '' }}>Дитина - {{ ticket_prices.child }} грн</option>
+                                    <option value="vip" data-price="{{ ticket_prices.vip }}" {{ 'selected' if user_type_lower == 'vip' else '' }}>VIP - {{ ticket_prices.vip }} грн</option>
+                                    <option value="group" data-price="{{ ticket_prices.group }}" {{ 'selected' if user_type_lower == 'group' else '' }}>Груповий - {{ ticket_prices.group }} грн</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="quantity" class="form-label">Кількість</label>
+                                <div class="input-group">
+                                    <button type="button" class="btn btn-outline-light" onclick="changeQuantity(-1)">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" class="form-control text-center" id="quantity" name="quantity" 
+                                           value="1" min="1" max="20" onchange="updateTotal()">
+                                    <button type="button" class="btn btn-outline-light" onclick="changeQuantity(1)">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted">До сплати:</span>
+                                <span class="total-price ms-2" id="totalPrice">{{ ticket_prices.get(user_type, ticket_prices.regular) }} грн</span>
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-lg px-5">
+                                <i class="bi bi-credit-card me-2"></i>Оплатити
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ticket-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .ticket-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-primary);
+    }
+    
+    .ticket-card.active {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    }
+    
+    .ticket-card.vip {
+        border-color: rgba(255, 215, 0, 0.3);
+    }
+    
+    .ticket-card.vip:hover {
+        border-color: #ffd700;
+    }
+    
+    .price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+        margin: 1rem 0;
+    }
+    
+    .price small {
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+    
+    .price.student { color: var(--accent-secondary); }
+    .price.pensioner { color: #e91e63; }
+    .price.child { color: #4CAF50; }
+    .price.vip-price { color: #ffd700; }
+    .price.group { color: #9c27b0; }
+    
+    .total-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+</style>
+
+<script>
+function updateTotal() {
+    const select = document.getElementById('ticket_type');
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    const price = parseInt(select.options[select.selectedIndex].dataset.price);
+    const total = price * quantity;
+    document.getElementById('totalPrice').textContent = total + ' грн';
+}
+
+function changeQuantity(delta) {
+    const input = document.getElementById('quantity');
+    let value = parseInt(input.value) + delta;
+    if (value < 1) value = 1;
+    if (value > 20) value = 20;
+    input.value = value;
+    updateTotal();
+}
+</script>
+{% endblock %}

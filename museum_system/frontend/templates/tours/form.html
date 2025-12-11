@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{% if action == 'create' %}Нова екскурсія{% else %}Редагування{% endif %} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="breadcrumb-item">Головна</a>
+        <a href="{{ url_for('tours.list_tours') }}" class="breadcrumb-item">Екскурсії</a>
+        <span class="breadcrumb-item active">{% if action == 'create' %}Нова{% else %}Редагування{% endif %}</span>
+    </nav>
+    
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header" style="background: var(--gradient-3);">
+                <h2>
+                    <i class="bi bi-{% if action == 'create' %}calendar-plus{% else %}pencil{% endif %}"></i>
+                    {% if action == 'create' %}Організація екскурсії{% else %}Редагування{% endif %}
+                </h2>
+            </div>
+            
+            <form method="POST" class="form-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Назва *</label>
+                            <input type="text" class="form-control" name="name" 
+                                   value="{{ tour.name if tour else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Опис</label>
+                            <textarea class="form-control" name="description" rows="2">{{ tour.description if tour else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Екскурсовод *</label>
+                            <input type="text" class="form-control" name="guide" 
+                                   value="{{ tour.guide if tour else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Дата та час *</label>
+                            <input type="text" class="form-control" name="dateTime" 
+                                   value="{{ tour.dateTime if tour else '' }}" 
+                                   placeholder="2025-12-15 10:00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Тривалість (хв)</label>
+                            <input type="number" class="form-control" name="duration" 
+                                   value="{{ tour.duration if tour else 60 }}" min="15" max="480">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Вартість (грн)</label>
+                            <input type="number" class="form-control" name="price" 
+                                   value="{{ tour.price if tour else 0 }}" min="0" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Макс. учасників</label>
+                            <input type="number" class="form-control" name="maxParticipants" 
+                                   value="{{ tour.maxParticipants if tour else 20 }}" min="1" max="100">
+                        </div>
+                    </div>
+                    
+                    {% if action == 'edit' %}
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" name="status">
+                                {% for value, name in tour_statuses %}
+                                <option value="{{ value }}" {% if tour and tour.status == value %}selected{% endif %}>
+                                    {{ name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Маршрут (зали)</label>
+                            <div class="row g-2">
+                                {% for hall in halls %}
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" 
+                                               name="hallIds" value="{{ hall.id }}" id="hall{{ hall.id }}"
+                                               {% if tour and hall.id in tour.hallIds %}checked{% endif %}>
+                                        <label class="form-check-label" for="hall{{ hall.id }}">
+                                            {{ hall.name }} <small style="color: var(--text-muted);">({{ hall.typeName }})</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i>
+                        {% if action == 'create' %}Організувати{% else %}Зберегти{% endif %}
+                    </button>
+                    <a href="{{ url_for('tours.list_tours') }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-lg"></i> Скасувати
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

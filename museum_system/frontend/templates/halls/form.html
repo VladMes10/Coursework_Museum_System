@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{% if action == 'create' %}Новий зал{% else %}Редагування{% endif %} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="breadcrumb-item">Головна</a>
+        <a href="{{ url_for('halls.list_halls') }}" class="breadcrumb-item">Зали</a>
+        <span class="breadcrumb-item active">{% if action == 'create' %}Новий{% else %}Редагування{% endif %}</span>
+    </nav>
+    
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header" style="background: var(--gradient-2);">
+                <h2>
+                    <i class="bi bi-{% if action == 'create' %}plus-circle{% else %}pencil{% endif %}"></i>
+                    {% if action == 'create' %}Новий зал{% else %}Редагування залу{% endif %}
+                </h2>
+            </div>
+            
+            <form method="POST" class="form-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Назва *</label>
+                            <input type="text" class="form-control" name="name" 
+                                   value="{{ hall.name if hall else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Тип залу</label>
+                            <select class="form-select" name="type">
+                                {% for value, name in hall_types %}
+                                <option value="{{ value }}" {% if hall and hall.type == value %}selected{% endif %}>
+                                    {{ name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Поверх</label>
+                            <input type="number" class="form-control" name="floor" 
+                                   value="{{ hall.floor if hall else 1 }}" min="0" max="10">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Площа (м²)</label>
+                            <input type="number" class="form-control" name="area" 
+                                   value="{{ hall.area if hall else 100 }}" min="0" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Місткість (осіб)</label>
+                            <input type="number" class="form-control" name="capacity" 
+                                   value="{{ hall.capacity if hall else 50 }}" min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Опис</label>
+                            <textarea class="form-control" name="description" rows="3">{{ hall.description if hall else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="isOpen" id="isOpen"
+                                   {% if not hall or hall.isOpen %}checked{% endif %}>
+                            <label class="form-check-label" for="isOpen">
+                                <strong>Зал відкритий для відвідування</strong>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i>
+                        {% if action == 'create' %}Створити{% else %}Зберегти{% endif %}
+                    </button>
+                    <a href="{{ url_for('halls.list_halls') }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-lg"></i> Скасувати
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

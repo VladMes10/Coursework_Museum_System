@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{% if action == 'create' %}Новий відвідувач{% else %}Редагування{% endif %} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="breadcrumb-item">Головна</a>
+        <a href="{{ url_for('visitors.list_visitors') }}" class="breadcrumb-item">Відвідувачі</a>
+        <span class="breadcrumb-item active">{% if action == 'create' %}Новий{% else %}Редагування{% endif %}</span>
+    </nav>
+    
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <h2>
+                    <i class="bi bi-{% if action == 'create' %}person-plus{% else %}pencil{% endif %}"></i>
+                    {% if action == 'create' %}Реєстрація відвідувача{% else %}Редагування{% endif %}
+                </h2>
+            </div>
+            
+            <form method="POST" class="form-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Ім'я *</label>
+                            <input type="text" class="form-control" name="name" 
+                                   value="{{ visitor.name if visitor else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" 
+                                   value="{{ visitor.email if visitor else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Телефон</label>
+                            <input type="tel" class="form-control" name="phone" 
+                                   value="{{ visitor.phone if visitor else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label">Тип відвідування</label>
+                            <select class="form-select" name="visitorType" id="visitorType" onchange="toggleFields()">
+                                {% for value, name in visitor_types %}
+                                <option value="{{ value | lower }}" {% if visitor and visitor.type == value %}selected{% endif %}>
+                                    {{ name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6" id="groupSizeField" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Розмір групи</label>
+                            <input type="number" class="form-control" name="groupSize" 
+                                   value="{{ visitor.groupSize if visitor else 10 }}" min="2" max="100">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6" id="organizationField" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Назва організації</label>
+                            <input type="text" class="form-control" name="organizationName" 
+                                   value="{{ visitor.organizationName if visitor else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6" id="membershipField" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Рівень членства</label>
+                            <select class="form-select" name="membershipLevel">
+                                <option value="gold" {% if visitor and visitor.membershipLevel == 'gold' %}selected{% endif %}>Gold</option>
+                                <option value="platinum" {% if visitor and visitor.membershipLevel == 'platinum' %}selected{% endif %}>Platinum</option>
+                                <option value="diamond" {% if visitor and visitor.membershipLevel == 'diamond' %}selected{% endif %}>Diamond</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i>
+                        {% if action == 'create' %}Зареєструвати{% else %}Зберегти{% endif %}
+                    </button>
+                    <a href="{{ url_for('visitors.list_visitors') }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-lg"></i> Скасувати
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFields() {
+    const type = document.getElementById('visitorType').value.toLowerCase();
+    document.getElementById('groupSizeField').style.display = type === 'group' ? 'block' : 'none';
+    document.getElementById('organizationField').style.display = type === 'group' ? 'block' : 'none';
+    document.getElementById('membershipField').style.display = type === 'vip' ? 'block' : 'none';
+}
+document.addEventListener('DOMContentLoaded', toggleFields);
+</script>
+{% endblock %}

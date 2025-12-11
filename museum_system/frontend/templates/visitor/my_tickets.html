@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Мої квитки{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-ticket-perforated me-2"></i>Мої квитки
+        </h2>
+        <a href="{{ url_for('tickets_page') }}" class="btn btn-accent">
+            <i class="bi bi-plus-circle me-2"></i>Купити ще
+        </a>
+    </div>
+    
+    {% if tickets %}
+    <div class="row g-4">
+        {% for ticket in tickets %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card glass-card ticket-item h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="ticket-number">
+                            <span class="text-muted small">Квиток #</span>
+                            <span class="fw-bold">{{ ticket.id }}</span>
+                        </div>
+                        <span class="badge bg-success">Активний</span>
+                    </div>
+                    
+                    <div class="ticket-type mb-3">
+                        {% set type_icons = {'regular': 'person', 'student': 'mortarboard', 'pensioner': 'heart', 'child': 'emoji-smile', 'vip': 'star', 'group': 'people'} %}
+                        {% set type_names = {'regular': 'Звичайний', 'student': 'Студентський', 'pensioner': 'Пільговий', 'child': 'Дитячий', 'vip': 'VIP', 'group': 'Груповий'} %}
+                        <i class="bi bi-{{ type_icons.get(ticket.type, 'ticket') }} me-2" style="color: var(--accent-primary);"></i>
+                        <span class="fw-bold">{{ type_names.get(ticket.type, ticket.type) }}</span>
+                    </div>
+                    
+                    <div class="ticket-info">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Кількість:</span>
+                            <span>{{ ticket.quantity }} шт.</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Ціна:</span>
+                            <span>{{ ticket.price }} грн</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Дата:</span>
+                            <span>{{ ticket.date }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">Всього:</span>
+                            <span class="fw-bold text-accent">{{ ticket.total }} грн</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                    <div class="ticket-qr text-center">
+                        <i class="bi bi-qr-code" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                        <p class="small text-muted mt-2 mb-0">QR-код для входу</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="card glass-card mt-5">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="mb-1">Загальна сума витрат</h5>
+                    <p class="text-muted mb-0">За {{ tickets|length }} квиток(ів)</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <span class="total-sum">{{ total_spent }} грн</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <div class="card glass-card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-ticket-perforated" style="font-size: 5rem; color: var(--text-secondary);"></i>
+            <h4 class="mt-4 mb-3">У вас ще немає квитків</h4>
+            <p class="text-muted mb-4">Придбайте вхідний квиток для відвідування музею</p>
+            <a href="{{ url_for('tickets_page') }}" class="btn btn-accent btn-lg">
+                <i class="bi bi-cart me-2"></i>Купити квиток
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .ticket-item {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .ticket-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    }
+    
+    .text-accent {
+        color: var(--accent-primary);
+    }
+    
+    .total-sum {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+</style>
+{% endblock %}

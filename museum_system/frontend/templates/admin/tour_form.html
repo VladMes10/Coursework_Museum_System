@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редагувати' if tour else 'Створити' }} екскурсію{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-{{ 'pencil' if tour else 'plus-circle' }} me-2"></i>
+                        {{ 'Редагувати екскурсію' if tour else 'Створити нову екскурсію' }}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label for="name" class="form-label">Назва *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ tour.name if tour else '' }}" required>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <label for="description" class="form-label">Опис</label>
+                                <textarea class="form-control" id="description" name="description" rows="3">{{ tour.description if tour else '' }}</textarea>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="guide" class="form-label">Екскурсовод</label>
+                                <input type="text" class="form-control" id="guide" name="guide" 
+                                       value="{{ tour.guide if tour else '' }}">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="dateTime" class="form-label">Дата та час</label>
+                                <input type="datetime-local" class="form-control" id="dateTime" name="dateTime" 
+                                       value="{{ tour.dateTime | replace(' ', 'T') if tour and tour.dateTime else '' }}">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="duration" class="form-label">Тривалість (хв)</label>
+                                <input type="number" class="form-control" id="duration" name="duration" 
+                                       value="{{ tour.duration if tour else 60 }}" min="15" max="480">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="maxParticipants" class="form-label">Макс. учасників</label>
+                                <input type="number" class="form-control" id="maxParticipants" name="maxParticipants" 
+                                       value="{{ tour.maxParticipants if tour else 20 }}" min="1" max="100">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="price" class="form-label">Ціна (грн)</label>
+                                <input type="number" class="form-control" id="price" name="price" 
+                                       value="{{ tour.price if tour else 0 }}" min="0">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Статус</label>
+                                {% set status_lower = tour.status | lower if tour and tour.status else 'scheduled' %}
+                                <select class="form-select" id="status" name="status">
+                                    <option value="SCHEDULED" {{ 'selected' if status_lower == 'scheduled' else '' }}>Заплановано</option>
+                                    <option value="IN_PROGRESS" {{ 'selected' if status_lower == 'in_progress' else '' }}>Йде</option>
+                                    <option value="COMPLETED" {{ 'selected' if status_lower == 'completed' else '' }}>Завершено</option>
+                                    <option value="CANCELLED" {{ 'selected' if status_lower == 'cancelled' else '' }}>Скасовано</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-accent flex-fill">
+                                <i class="bi bi-check-circle me-2"></i>{{ 'Зберегти' if tour else 'Створити' }}
+                            </button>
+                            <a href="{{ url_for('admin_tours') }}" class="btn btn-outline-light flex-fill">
+                                <i class="bi bi-x-circle me-2"></i>Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

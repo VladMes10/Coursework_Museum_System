@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Зали музею - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-columns-gap me-2" style="color: var(--accent-secondary);"></i>
+            Зали музею
+        </h2>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light">
+            <i class="bi bi-gear me-2"></i>Керування
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card glass-card text-center p-4">
+                <i class="bi bi-columns-gap" style="font-size: 2.5rem; color: var(--accent-secondary);"></i>
+                <h3 class="mt-3 mb-0">{{ halls|length }}</h3>
+                <p class="text-muted mb-0">Залів всього</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card glass-card text-center p-4">
+                <i class="bi bi-gem" style="font-size: 2.5rem; color: var(--accent-primary);"></i>
+                <h3 class="mt-3 mb-0">{{ total_exhibits | default(0) }}</h3>
+                <p class="text-muted mb-0">Експонатів</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card glass-card text-center p-4">
+                <i class="bi bi-layers" style="font-size: 2.5rem; color: #4CAF50;"></i>
+                <h3 class="mt-3 mb-0">{{ floors | default(3) }}</h3>
+                <p class="text-muted mb-0">Поверхів</p>
+            </div>
+        </div>
+    </div>
+    
+    {% if halls %}
+    <!-- Фільтри -->
+    <div class="card glass-card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="searchHalls" placeholder="Пошук залів...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterType">
+                        <option value="">Всі типи</option>
+                        <option value="permanent">Постійна експозиція</option>
+                        <option value="temporary">Тимчасова виставка</option>
+                        <option value="interactive">Інтерактивний</option>
+                        <option value="restoration">На реставрації</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterFloor">
+                        <option value="">Всі поверхи</option>
+                        <option value="1">1 поверх</option>
+                        <option value="2">2 поверх</option>
+                        <option value="3">3 поверх</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <span class="text-muted">Знайдено: <strong id="hallsCount">{{ halls|length }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4" id="hallsList">
+        {% for hall in halls %}
+        <div class="col-md-6 hall-card"
+             data-name="{{ hall.name | lower }}"
+             data-type="{{ hall.type | lower }}"
+             data-floor="{{ hall.floor | default(1) }}">
+            <div class="card glass-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h4 class="card-title mb-1">{{ hall.name }}</h4>
+                            {% set type_names = {'permanent': 'Постійна експозиція', 'temporary': 'Тимчасова виставка', 'interactive': 'Інтерактивний', 'restoration': 'На реставрації'} %}
+                            {% set type_colors = {'permanent': 'info', 'temporary': 'warning', 'interactive': 'success', 'restoration': 'secondary'} %}
+                            <span class="badge bg-{{ type_colors.get(hall.type, 'secondary') }}">
+                                {{ type_names.get(hall.type, hall.type) }}
+                            </span>
+                        </div>
+                        <div class="hall-floor">
+                            <span class="floor-number">{{ hall.floor | default(1) }}</span>
+                            <span class="floor-label">поверх</span>
+                        </div>
+                    </div>
+                    
+                    {% if hall.description %}
+                    <p class="card-text text-muted mb-3">{{ hall.description | truncate(120) }}</p>
+                    {% endif %}
+                    
+                    <div class="hall-stats">
+                        <div class="stat-item">
+                            <i class="bi bi-rulers"></i>
+                            <span>{{ hall.area | default(100) }} м²</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-gem"></i>
+                            <span>{{ hall.exhibitCount | default(0) }} експонатів</span>
+                        </div>
+                        {% if hall.capacity %}
+                        <div class="stat-item">
+                            <i class="bi bi-people"></i>
+                            <span>до {{ hall.capacity }} осіб</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('halls_detail', id=hall.id) }}" class="btn btn-outline-light flex-fill">
+                            <i class="bi bi-eye me-2"></i>Детальніше
+                        </a>
+                        <a href="{{ url_for('exhibits_list') }}?hall={{ hall.id }}" class="btn btn-accent flex-fill">
+                            <i class="bi bi-collection me-2"></i>Експонати
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card glass-card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-columns-gap" style="font-size: 5rem; color: var(--text-secondary);"></i>
+            <h4 class="mt-4 mb-3">Залів поки немає</h4>
+            <p class="text-muted mb-4">Інформація про зали музею з'явиться найближчим часом</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Карта музею -->
+    <div class="card glass-card mt-5">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-map me-2"></i>План музею
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="museum-map">
+                <div class="floor-plan">
+                    {% for floor_num in range(1, 4) %}
+                    <div class="floor-level">
+                        <div class="floor-header">
+                            <span class="floor-badge">{{ floor_num }} поверх</span>
+                        </div>
+                        <div class="floor-halls">
+                            {% for hall in halls if hall.floor == floor_num %}
+                            <a href="{{ url_for('halls_detail', id=hall.id) }}" class="hall-marker">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                {{ hall.name }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">Немає залів на цьому поверсі</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hall-card {
+        transition: all 0.3s ease;
+    }
+    
+    .hall-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-secondary);
+    }
+    
+    .hall-floor {
+        text-align: center;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+    }
+    
+    .floor-number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-secondary);
+    }
+    
+    .floor-label {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+    }
+    
+    .hall-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+    
+    .stat-item i {
+        color: var(--accent-primary);
+    }
+    
+    .museum-map {
+        padding: 1rem;
+    }
+    
+    .floor-plan {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .floor-level {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+    
+    .floor-header {
+        margin-bottom: 1rem;
+    }
+    
+    .floor-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        background: var(--accent-secondary);
+        color: #fff;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .floor-halls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    
+    .hall-marker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+    
+    .hall-marker:hover {
+        background: var(--accent-primary);
+        border-color: var(--accent-primary);
+        color: #fff;
+    }
+    
+    .hall-marker i {
+        color: var(--accent-primary);
+    }
+    
+    .hall-marker:hover i {
+        color: #fff;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Адмін-панель{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2>
+            <i class="bi bi-speedometer2 me-2"></i>Адмін-панель
+        </h2>
+        <span class="badge bg-warning text-dark px-3 py-2">
+            <i class="bi bi-shield-check me-2"></i>Адміністратор
+        </span>
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card glass-card stat-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Експонати</p>
+                            <h2 class="mb-0">{{ stats.exhibits_count }}</h2>
+                        </div>
+                        <div class="stat-icon bg-accent-1">
+                            <i class="bi bi-gem"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('admin_exhibits') }}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card glass-card stat-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Зали</p>
+                            <h2 class="mb-0">{{ stats.halls_count }}</h2>
+                        </div>
+                        <div class="stat-icon bg-accent-2">
+                            <i class="bi bi-columns-gap"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('admin_halls') }}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card glass-card stat-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Відвідувачі</p>
+                            <h2 class="mb-0">{{ stats.visitors_count }}</h2>
+                        </div>
+                        <div class="stat-icon bg-accent-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('admin_visitors') }}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card glass-card stat-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Екскурсії</p>
+                            <h2 class="mb-0">{{ stats.tours_count }}</h2>
+                        </div>
+                        <div class="stat-icon bg-accent-4">
+                            <i class="bi bi-map"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('admin_tours') }}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Додаткова статистика -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Загальна інформація
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex justify-content-between py-3 border-bottom border-secondary">
+                            <span class="text-muted">Загальна вартість експонатів:</span>
+                            <span class="fw-bold text-accent">{{ "{:,.0f}".format(stats.total_value).replace(",", " ") }} грн</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-3 border-bottom border-secondary">
+                            <span class="text-muted">Активних екскурсій:</span>
+                            <span class="fw-bold">{{ stats.active_tours }}</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-3 border-bottom border-secondary">
+                            <span class="text-muted">Всього учасників екскурсій:</span>
+                            <span class="fw-bold">{{ stats.total_participants }}</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-3">
+                            <span class="text-muted">Середня кількість на екскурсію:</span>
+                            <span class="fw-bold">{{ "%.1f"|format(stats.total_participants / stats.tours_count) if stats.tours_count > 0 else 0 }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart me-2"></i>Типи відвідувачів
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set type_names = {'regular': 'Звичайні', 'student': 'Студенти', 'pensioner': 'Пенсіонери', 'child': 'Діти', 'vip': 'VIP'} %}
+                    {% set type_colors = {'regular': '#6366f1', 'student': '#8b5cf6', 'pensioner': '#e91e63', 'child': '#4CAF50', 'vip': '#ffd700'} %}
+                    
+                    {% for vtype, count in stats.visitor_types.items() %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>{{ type_names.get(vtype, vtype) }}</span>
+                            <span>{{ count }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ (count / stats.visitors_count * 100) if stats.visitors_count > 0 else 0 }}%; background: {{ type_colors.get(vtype, '#6366f1') }};"
+                                 aria-valuenow="{{ count }}" aria-valuemin="0" aria-valuemax="{{ stats.visitors_count }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Останні дані -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-plus me-2"></i>Нові відвідувачі
+                    </h5>
+                    <a href="{{ url_for('admin_visitors') }}" class="btn btn-sm btn-outline-light">
+                        Всі <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ім'я</th>
+                                    <th>Email</th>
+                                    <th>Тип</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for visitor in recent_visitors %}
+                                <tr>
+                                    <td>{{ visitor.name }}</td>
+                                    <td>{{ visitor.email }}</td>
+                                    <td>
+                                        {% set type_badges = {'regular': 'secondary', 'student': 'info', 'pensioner': 'warning', 'child': 'success', 'vip': 'warning'} %}
+                                        <span class="badge bg-{{ type_badges.get(visitor.type, 'secondary') }}">
+                                            {{ visitor.type }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-event me-2"></i>Найближчі екскурсії
+                    </h5>
+                    <a href="{{ url_for('admin_tours') }}" class="btn btn-sm btn-outline-light">
+                        Всі <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Назва</th>
+                                    <th>Дата</th>
+                                    <th>Учасники</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tour in upcoming_tours %}
+                                <tr>
+                                    <td>{{ tour.name }}</td>
+                                    <td>{{ tour.dateTime | default('-') }}</td>
+                                    <td>{{ tour.participants|length }}/{{ tour.maxParticipants }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Швидкі дії -->
+    <div class="row g-4 mt-4">
+        <div class="col-12">
+            <h5 class="mb-3">
+                <i class="bi bi-lightning me-2"></i>Швидкі дії
+            </h5>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_create_exhibit') }}" class="card glass-card quick-action text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-plus-circle" style="font-size: 2rem; color: var(--accent-primary);"></i>
+                    <p class="mb-0 mt-2 text-light">Додати експонат</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_create_tour') }}" class="card glass-card quick-action text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-calendar-plus" style="font-size: 2rem; color: var(--accent-secondary);"></i>
+                    <p class="mb-0 mt-2 text-light">Створити екскурсію</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_visitors') }}" class="card glass-card quick-action text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-person-lines-fill" style="font-size: 2rem; color: #4CAF50;"></i>
+                    <p class="mb-0 mt-2 text-light">Керувати відвідувачами</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_exhibits') }}" class="card glass-card quick-action text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-collection" style="font-size: 2rem; color: #e91e63;"></i>
+                    <p class="mb-0 mt-2 text-light">Керувати експонатами</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .bg-accent-1 { background: rgba(99, 102, 241, 0.2); color: #6366f1; }
+    .bg-accent-2 { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+    .bg-accent-3 { background: rgba(76, 175, 80, 0.2); color: #4CAF50; }
+    .bg-accent-4 { background: rgba(233, 30, 99, 0.2); color: #e91e63; }
+    
+    .text-accent {
+        color: var(--accent-primary);
+    }
+    
+    .quick-action {
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-primary);
+    }
+    
+    .progress {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}

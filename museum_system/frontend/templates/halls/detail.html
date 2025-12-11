@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}{{ hall.name }} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Головна</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('halls_list') }}">Зали</a></li>
+            <li class="breadcrumb-item active">{{ hall.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card glass-card mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            {% set type_names = {'permanent': 'Постійна експозиція', 'temporary': 'Тимчасова виставка', 'interactive': 'Інтерактивний', 'restoration': 'На реставрації'} %}
+                            {% set type_colors = {'permanent': 'info', 'temporary': 'warning', 'interactive': 'success', 'restoration': 'secondary'} %}
+                            <span class="badge bg-{{ type_colors.get(hall.type, 'secondary') }} mb-2">
+                                {{ type_names.get(hall.type, hall.type) }}
+                            </span>
+                            <h1 class="mb-0">{{ hall.name }}</h1>
+                        </div>
+                        <div class="hall-floor-badge">
+                            <span class="floor-num">{{ hall.floor | default(1) }}</span>
+                            <span class="floor-text">поверх</span>
+                        </div>
+                    </div>
+                    
+                    {% if hall.description %}
+                    <p class="lead text-muted">{{ hall.description }}</p>
+                    {% endif %}
+                    
+                    <!-- Характеристики залу -->
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-4">
+                            <div class="hall-stat">
+                                <i class="bi bi-rulers"></i>
+                                <div class="stat-content">
+                                    <span class="stat-value">{{ hall.area | default(100) }}</span>
+                                    <span class="stat-label">м² площа</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="hall-stat">
+                                <i class="bi bi-gem"></i>
+                                <div class="stat-content">
+                                    <span class="stat-value">{{ exhibits|length }}</span>
+                                    <span class="stat-label">експонатів</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="hall-stat">
+                                <i class="bi bi-people"></i>
+                                <div class="stat-content">
+                                    <span class="stat-value">{{ hall.capacity | default(50) }}</span>
+                                    <span class="stat-label">макс. осіб</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Експонати залу -->
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-collection me-2"></i>Експонати в залі ({{ exhibits|length }})
+                    </h5>
+                    {% if is_admin %}
+                    <a href="{{ url_for('admin_create_exhibit') }}" class="btn btn-sm btn-accent">
+                        <i class="bi bi-plus me-1"></i>Додати
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if exhibits %}
+                    <div class="row g-3">
+                        {% for exhibit in exhibits %}
+                        <div class="col-md-6">
+                            <a href="{{ url_for('exhibits_detail', id=exhibit.id) }}" class="exhibit-item-link">
+                                <div class="exhibit-item">
+                                    {% set cat_icons = {'painting': 'palette', 'sculpture': 'box', 'artifact': 'archive', 'document': 'file-text', 'jewelry': 'gem'} %}
+                                    <div class="exhibit-icon">
+                                        <i class="bi bi-{{ cat_icons.get(exhibit.category, 'archive') }}"></i>
+                                    </div>
+                                    <div class="exhibit-info">
+                                        <span class="exhibit-name">{{ exhibit.name }}</span>
+                                        {% if exhibit.year %}
+                                        <span class="exhibit-year">{{ exhibit.year }} р.</span>
+                                        {% endif %}
+                                    </div>
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                        <p class="text-muted mt-3">В цьому залі поки немає експонатів</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Інформація для відвідувачів -->
+            <div class="card glass-card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Інформація
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="info-list">
+                        <div class="info-item">
+                            <i class="bi bi-clock"></i>
+                            <div>
+                                <span class="label">Час огляду</span>
+                                <span class="value">30-45 хвилин</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-camera"></i>
+                            <div>
+                                <span class="label">Фотозйомка</span>
+                                <span class="value">Дозволена без спалаху</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-universal-access"></i>
+                            <div>
+                                <span class="label">Доступність</span>
+                                <span class="value">Безбар'єрний доступ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Навігація -->
+            <div class="card glass-card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-signpost me-2"></i>Навігація
+                    </h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    <a href="{{ url_for('halls_list') }}" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left me-2"></i>Всі зали
+                    </a>
+                    <a href="{{ url_for('tours_list') }}" class="btn btn-accent">
+                        <i class="bi bi-map me-2"></i>Екскурсії
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Аудіогід -->
+            <div class="card glass-card">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-headphones" style="font-size: 3rem; color: var(--accent-secondary);"></i>
+                    <h6 class="mt-3">Аудіогід</h6>
+                    <p class="text-muted small mb-3">Прослухайте розповідь про зал та його експонати</p>
+                    <button class="btn btn-outline-light btn-sm" disabled>
+                        <i class="bi bi-play-fill me-2"></i>Прослухати
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hall-floor-badge {
+        text-align: center;
+        padding: 1rem 1.5rem;
+        background: rgba(139, 92, 246, 0.15);
+        border: 1px solid var(--accent-secondary);
+        border-radius: 16px;
+    }
+    
+    .floor-num {
+        display: block;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-secondary);
+        line-height: 1;
+    }
+    
+    .floor-text {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+    }
+    
+    .hall-stat {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+    }
+    
+    .hall-stat i {
+        font-size: 1.75rem;
+        color: var(--accent-primary);
+    }
+    
+    .stat-content {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+    
+    .exhibit-item-link {
+        text-decoration: none;
+    }
+    
+    .exhibit-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        transition: all 0.2s ease;
+    }
+    
+    .exhibit-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--accent-primary);
+        transform: translateX(5px);
+    }
+    
+    .exhibit-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(99, 102, 241, 0.15);
+        border-radius: 10px;
+        color: var(--accent-primary);
+        font-size: 1.25rem;
+    }
+    
+    .exhibit-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .exhibit-name {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+    
+    .exhibit-year {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+    
+    .exhibit-item .bi-chevron-right {
+        color: var(--text-secondary);
+    }
+    
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .info-item > i {
+        font-size: 1.25rem;
+        color: var(--accent-primary);
+        margin-top: 2px;
+    }
+    
+    .info-item .label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+    }
+    
+    .info-item .value {
+        display: block;
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}

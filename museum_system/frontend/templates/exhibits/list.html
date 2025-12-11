@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Експонати - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-gem me-2" style="color: var(--accent-primary);"></i>
+            Колекція експонатів
+        </h2>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_create_exhibit') }}" class="btn btn-accent">
+            <i class="bi bi-plus-circle me-2"></i>Додати експонат
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Фільтри -->
+    <div class="card glass-card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="searchExhibits" placeholder="Пошук експонатів...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterCategory">
+                        <option value="">Всі категорії</option>
+                        <option value="painting">Живопис</option>
+                        <option value="sculpture">Скульптура</option>
+                        <option value="artifact">Артефакт</option>
+                        <option value="document">Документ</option>
+                        <option value="jewelry">Ювелірні</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterHall">
+                        <option value="">Всі зали</option>
+                        {% for hall in halls %}
+                        <option value="{{ hall.id }}">{{ hall.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <span class="text-muted">Знайдено: <strong id="exhibitsCount">{{ exhibits|length }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if exhibits %}
+    <div class="row g-4" id="exhibitsList">
+        {% for exhibit in exhibits %}
+        <div class="col-md-6 col-lg-4 exhibit-card"
+             data-name="{{ exhibit.name | lower }}"
+             data-category="{{ exhibit.category }}"
+             data-hall="{{ exhibit.hallId }}">
+            <div class="card glass-card h-100 exhibit-item">
+                <div class="card-body">
+                    <div class="exhibit-category mb-3">
+                        {% set cat_icons = {'painting': 'palette', 'sculpture': 'box', 'artifact': 'archive', 'document': 'file-text', 'jewelry': 'gem'} %}
+                        {% set cat_colors = {'painting': '#6366f1', 'sculpture': '#8b5cf6', 'artifact': '#f59e0b', 'document': '#10b981', 'jewelry': '#ec4899'} %}
+                        {% set cat_names = {'painting': 'Живопис', 'sculpture': 'Скульптура', 'artifact': 'Артефакт', 'document': 'Документ', 'jewelry': 'Ювелірний'} %}
+                        <span class="category-badge" style="--cat-color: {{ cat_colors.get(exhibit.category, '#6366f1') }}">
+                            <i class="bi bi-{{ cat_icons.get(exhibit.category, 'archive') }}"></i>
+                            {{ cat_names.get(exhibit.category, exhibit.category) }}
+                        </span>
+                    </div>
+                    
+                    <h5 class="card-title">{{ exhibit.name }}</h5>
+                    
+                    {% if exhibit.description %}
+                    <p class="card-text text-muted small mb-3">{{ exhibit.description | truncate(100) }}</p>
+                    {% endif %}
+                    
+                    <div class="exhibit-details">
+                        {% if exhibit.year %}
+                        <div class="detail-item">
+                            <i class="bi bi-calendar3"></i>
+                            <span>{{ exhibit.year }} р.</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if exhibit.value %}
+                        <div class="detail-item">
+                            <i class="bi bi-currency-dollar"></i>
+                            <span>{{ "{:,.0f}".format(exhibit.value).replace(",", " ") }} грн</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% for hall in halls if hall.id == exhibit.hallId %}
+                        <div class="detail-item">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>{{ hall.name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    <a href="{{ url_for('exhibits_detail', id=exhibit.id) }}" class="btn btn-outline-light w-100">
+                        <i class="bi bi-eye me-2"></i>Переглянути
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card glass-card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-gem" style="font-size: 5rem; color: var(--text-secondary);"></i>
+            <h4 class="mt-4 mb-3">Колекція порожня</h4>
+            <p class="text-muted mb-4">Додайте перший експонат до музейної колекції</p>
+            {% if is_admin %}
+            <a href="{{ url_for('admin_create_exhibit') }}" class="btn btn-accent">
+                <i class="bi bi-plus-circle me-2"></i>Додати експонат
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .exhibit-item {
+        transition: all 0.3s ease;
+    }
+    
+    .exhibit-item:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-primary);
+    }
+    
+    .category-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        background: rgba(var(--cat-color), 0.15);
+        border: 1px solid var(--cat-color);
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--cat-color);
+    }
+    
+    .category-badge i {
+        font-size: 0.9rem;
+    }
+    
+    .exhibit-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+    
+    .detail-item i {
+        color: var(--accent-secondary);
+        width: 18px;
+    }
+    
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--glass-border);
+        color: var(--text-secondary);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchExhibits');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterHall = document.getElementById('filterHall');
+    const exhibitCards = document.querySelectorAll('.exhibit-card');
+    const exhibitsCount = document.getElementById('exhibitsCount');
+    
+    function filterExhibits() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const categoryFilter = filterCategory.value;
+        const hallFilter = filterHall.value;
+        let visibleCount = 0;
+        
+        exhibitCards.forEach(card => {
+            const name = card.dataset.name;
+            const category = card.dataset.category;
+            const hall = card.dataset.hall;
+            
+            const matchesSearch = name.includes(searchTerm);
+            const matchesCategory = !categoryFilter || category === categoryFilter;
+            const matchesHall = !hallFilter || hall === hallFilter;
+            
+            if (matchesSearch && matchesCategory && matchesHall) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        exhibitsCount.textContent = visibleCount;
+    }
+    
+    searchInput.addEventListener('input', filterExhibits);
+    filterCategory.addEventListener('change', filterExhibits);
+    filterHall.addEventListener('change', filterExhibits);
+});
+</script>
+{% endblock %}

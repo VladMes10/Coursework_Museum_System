@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Керування відвідувачами - Адмін{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-people me-2" style="color: var(--accent-primary);"></i>
+                Керування відвідувачами
+            </h2>
+            <p class="text-muted mb-0">Всього: {{ visitors|length }}</p>
+        </div>
+        <a href="{{ url_for('admin_create_visitor') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Додати відвідувача
+        </a>
+    </div>
+    
+    <div class="card glass-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Ім'я</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Тип</th>
+                            <th>Екскурсії</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visitor in visitors %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ visitor.id }}</span></td>
+                            <td><strong>{{ visitor.name }}</strong></td>
+                            <td>{{ visitor.email | default('—') }}</td>
+                            <td>{{ visitor.phone | default('—') }}</td>
+                            <td>
+                                {% set type_names = {'REGULAR': 'Звичайний', 'STUDENT': 'Студент', 'PENSIONER': 'Пенсіонер', 'CHILD': 'Дитина', 'VIP': 'VIP', 'GROUP': 'Група'} %}
+                                {% set type_badges = {'REGULAR': 'secondary', 'STUDENT': 'info', 'PENSIONER': 'warning', 'CHILD': 'success', 'VIP': 'danger', 'GROUP': 'primary'} %}
+                                <span class="badge bg-{{ type_badges.get(visitor.type, 'secondary') }}">
+                                    {{ type_names.get(visitor.type, visitor.typeName | default(visitor.type)) }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ visitor.tourIds|length if visitor.tourIds else 0 }}</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin_edit_visitor', id=visitor.id) }}" class="btn btn-edit" title="Редагувати">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ url_for('admin_delete_visitor', id=visitor.id) }}" method="POST" 
+                                          class="d-inline" onsubmit="return confirm('Видалити {{ visitor.name }}?');">
+                                        <button type="submit" class="btn btn-delete" title="Видалити">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                Відвідувачів не знайдено
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+                    <p class="text-muted small mb-0">
+                        Відвідувачі можуть самостійно реєструватися через форму на сайті. 
+                        Тип відвідувача визначає ціну вхідного квитка.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        text-align: center;
+        min-width: 100px;
+    }
+    
+    .stat-badge .count {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+    
+    .stat-badge .label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}

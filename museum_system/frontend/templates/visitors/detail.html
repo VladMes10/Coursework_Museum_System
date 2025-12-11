@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ visitor.name }} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container detail-page">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="breadcrumb-item">Головна</a>
+        <a href="{{ url_for('visitors.list_visitors') }}" class="breadcrumb-item">Відвідувачі</a>
+        <span class="breadcrumb-item active">{{ visitor.name }}</span>
+    </nav>
+    
+    <div class="detail-header">
+        <div class="detail-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <i class="bi bi-person"></i>
+        </div>
+        <h1 class="detail-title">{{ visitor.name }}</h1>
+        <p class="detail-subtitle">
+            <span class="badge badge-emerald">{{ visitor.typeName }}</span>
+        </p>
+        
+        <div class="mt-3">
+            <a href="{{ url_for('visitors.edit_visitor', visitor_id=visitor.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Редагувати
+            </a>
+            <form action="{{ url_for('visitors.delete_visitor', visitor_id=visitor.id) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Видалити відвідувача?')">
+                    <i class="bi bi-trash"></i> Видалити
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="detail-section">
+                <h4><i class="bi bi-person-badge"></i> Контактна інформація</h4>
+                <div class="info-grid">
+                    {% if visitor.email %}
+                    <div class="info-item">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">{{ visitor.email }}</div>
+                    </div>
+                    {% endif %}
+                    {% if visitor.phone %}
+                    <div class="info-item">
+                        <div class="info-label">Телефон</div>
+                        <div class="info-value">{{ visitor.phone }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="detail-section">
+                <h4><i class="bi bi-info-circle"></i> Додаткова інформація</h4>
+                {% if visitor.visitorType == 'group' %}
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Розмір групи</div>
+                        <div class="info-value">{{ visitor.groupSize|default(1) }} осіб</div>
+                    </div>
+                    {% if visitor.organizationName %}
+                    <div class="info-item">
+                        <div class="info-label">Організація</div>
+                        <div class="info-value">{{ visitor.organizationName }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% elif visitor.visitorType == 'vip' %}
+                <div class="info-item">
+                    <div class="info-label">Рівень членства</div>
+                    <div class="info-value">
+                        <span class="badge badge-amber">{{ visitor.membershipLevel|default('Gold')|upper }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <p style="color: var(--text-muted);">Індивідуальний відвідувач</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

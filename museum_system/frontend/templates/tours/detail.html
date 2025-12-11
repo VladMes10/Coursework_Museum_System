@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tour.name }} - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Головна</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('tours_list') }}">Екскурсії</a></li>
+            <li class="breadcrumb-item active">{{ tour.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card glass-card mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="detail-icon me-4">
+                            <i class="bi bi-map" style="font-size: 3rem; color: var(--accent-primary);"></i>
+                        </div>
+                        <div class="flex-fill">
+                            <h1 class="mb-2">{{ tour.name }}</h1>
+                            {% set status_lower = tour.status | lower %}
+                            {% set status_colors = {'scheduled': 'success', 'in_progress': 'warning', 'completed': 'secondary', 'cancelled': 'danger'} %}
+                            {% set status_names = {'scheduled': 'Заплановано', 'in_progress': 'Йде', 'completed': 'Завершено', 'cancelled': 'Скасовано'} %}
+                            <span class="badge bg-{{ status_colors.get(status_lower, 'secondary') }} me-2">
+                                {{ status_names.get(status_lower, tour.statusName | default(tour.status)) }}
+                            </span>
+                            {% if tour.dateTime %}
+                            <span class="text-muted">{{ tour.dateTime }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if tour.description %}
+                    <p class="lead">{{ tour.description }}</p>
+                    {% endif %}
+                    
+                    <div class="row g-4 mt-3">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="info-card">
+                                <i class="bi bi-person-badge"></i>
+                                <span class="label">Екскурсовод</span>
+                                <span class="value">{{ tour.guide | default('Не визначено') }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="info-card">
+                                <i class="bi bi-clock"></i>
+                                <span class="label">Тривалість</span>
+                                <span class="value">{{ tour.duration }} хв</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="info-card">
+                                <i class="bi bi-currency-dollar"></i>
+                                <span class="label">Ціна</span>
+                                <span class="value">{{ tour.price | default(0) }} грн</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="info-card">
+                                <i class="bi bi-people"></i>
+                                <span class="label">Учасників</span>
+                                <span class="value">{{ tour.visitorIds|length if tour.visitorIds else tour.currentParticipants|default(0) }} / {{ tour.maxParticipants }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Список учасників (для адміна) -->
+            {% set visitor_list = tour.visitorIds if tour.visitorIds else [] %}
+            {% if is_admin and visitor_list|length > 0 %}
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people me-2"></i>Зареєстровані учасники
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Учасник</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pid in visitor_list %}
+                                <tr>
+                                    <td>{{ pid }}</td>
+                                    <td>Відвідувач #{{ pid }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Бронювання -->
+            <div class="card glass-card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-check me-2"></i>Бронювання
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set current_count = tour.visitorIds|length if tour.visitorIds else tour.currentParticipants|default(0) %}
+                    {% set spots_left = tour.maxParticipants - current_count %}
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Місць зайнято:</span>
+                            <span>{{ current_count }} / {{ tour.maxParticipants }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-accent" style="width: {{ (current_count / tour.maxParticipants * 100) if tour.maxParticipants else 0 }}%;"></div>
+                        </div>
+                        <p class="text-muted small mt-2">Вільних місць: {{ spots_left }}</p>
+                    </div>
+                    
+                    {% if is_logged_in and not is_admin %}
+                        {% set status_lower = tour.status | lower %}
+                        {% if status_lower == 'scheduled' %}
+                            {% if is_registered %}
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Ви зареєстровані на цю екскурсію
+                            </div>
+                            <form action="{{ url_for('cancel_tour', tour_id=tour.id) }}" method="POST">
+                                <button type="submit" class="btn btn-outline-danger w-100" 
+                                        onclick="return confirm('Скасувати бронювання?')">
+                                    <i class="bi bi-x-circle me-2"></i>Скасувати бронювання
+                                </button>
+                            </form>
+                            {% elif spots_left > 0 %}
+                            <form action="{{ url_for('book_tour', tour_id=tour.id) }}" method="POST">
+                                <button type="submit" class="btn btn-accent w-100 btn-lg">
+                                    <i class="bi bi-calendar-plus me-2"></i>Записатися
+                                </button>
+                            </form>
+                            {% else %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Місць немає
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="alert alert-secondary">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Бронювання недоступне
+                            </div>
+                        {% endif %}
+                    {% elif not is_logged_in %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <a href="{{ url_for('login') }}">Увійдіть</a> або <a href="{{ url_for('register') }}">зареєструйтесь</a>, щоб записатися на екскурсію
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Навігація -->
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('tours_list') }}" class="btn btn-outline-light">
+                    <i class="bi bi-arrow-left me-2"></i>Всі екскурсії
+                </a>
+                {% if is_admin %}
+                <a href="{{ url_for('admin_tours') }}" class="btn btn-warning">
+                    <i class="bi bi-gear me-2"></i>Керування
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+    }
+    
+    .info-card i {
+        font-size: 1.5rem;
+        color: var(--accent-primary);
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-card .label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+    }
+    
+    .info-card .value {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .bg-accent {
+        background: var(--accent-primary) !important;
+    }
+</style>
+{% endblock %}

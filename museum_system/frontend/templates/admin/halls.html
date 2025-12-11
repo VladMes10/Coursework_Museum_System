@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Керування залами - Адмін{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-columns-gap me-2" style="color: var(--accent-primary);"></i>
+                Керування залами
+            </h2>
+            <p class="text-muted mb-0">Всього залів: {{ halls|length }}</p>
+        </div>
+        <a href="{{ url_for('admin_create_hall') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Додати зал
+        </a>
+    </div>
+    
+    {% if halls %}
+    <div class="card glass-card">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Назва</th>
+                        <th>Опис</th>
+                        <th>Поверх</th>
+                        <th>Місткість</th>
+                        <th>Експонатів</th>
+                        <th class="text-end">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hall in halls %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ hall.id }}</span></td>
+                        <td>
+                            <strong>{{ hall.name }}</strong>
+                        </td>
+                        <td>
+                            <span class="text-truncate d-inline-block" style="max-width: 200px;">
+                                {{ hall.description | truncate(50) if hall.description else '—' }}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="bi bi-building me-1"></i>{{ hall.floor }}
+                        </td>
+                        <td>
+                            <i class="bi bi-people me-1"></i>{{ hall.capacity }}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ hall.exhibitIds|length if hall.exhibitIds else 0 }}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('halls_detail', id=hall.id) }}" class="btn btn-outline-light" title="Переглянути">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin_edit_hall', id=hall.id) }}" class="btn btn-edit" title="Редагувати">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('admin_delete_hall', id=hall.id) }}" method="POST" 
+                                      class="d-inline" onsubmit="return confirm('Видалити зал {{ hall.name }}?');">
+                                    <button type="submit" class="btn btn-delete" title="Видалити">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card glass-card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-columns-gap display-1 text-muted mb-3 d-block"></i>
+            <h5>Залів ще немає</h5>
+            <p class="text-muted">Створіть перший зал для музею</p>
+            <a href="{{ url_for('admin_create_hall') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Створити зал
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Керування екскурсіями - Адмін{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-map me-2" style="color: var(--accent-primary);"></i>
+                Керування екскурсіями
+            </h2>
+            <p class="text-muted mb-0">Всього: {{ tours|length }}</p>
+        </div>
+        <a href="{{ url_for('admin_create_tour') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Додати екскурсію
+        </a>
+    </div>
+    
+    <div class="card glass-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Назва</th>
+                            <th>Гід</th>
+                            <th>Дата</th>
+                            <th>Тривалість</th>
+                            <th>Учасники</th>
+                            <th>Статус</th>
+                            <th>Ціна</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tour in tours %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ tour.id }}</span></td>
+                            <td>
+                                <a href="{{ url_for('tours_detail', id=tour.id) }}" style="color: #6eeeff;">
+                                    <strong>{{ tour.name }}</strong>
+                                </a>
+                            </td>
+                            <td>{{ tour.guide | default('—') }}</td>
+                            <td>{{ tour.dateTime | default('—') }}</td>
+                            <td>{{ tour.duration }} хв</td>
+                            <td>
+                                {% set current_count = tour.visitorIds|length if tour.visitorIds else tour.currentParticipants|default(0) %}
+                                <span class="badge bg-{{ 'danger' if current_count >= tour.maxParticipants else 'info' }}">
+                                    {{ current_count }}/{{ tour.maxParticipants }}
+                                </span>
+                            </td>
+                            <td>
+                                {% set status_lower = tour.status | lower %}
+                                {% set status_colors = {'scheduled': 'success', 'in_progress': 'warning', 'completed': 'secondary', 'cancelled': 'danger'} %}
+                                {% set status_names = {'scheduled': 'Заплановано', 'in_progress': 'Йде', 'completed': 'Завершено', 'cancelled': 'Скасовано'} %}
+                                <span class="badge bg-{{ status_colors.get(status_lower, 'secondary') }}">
+                                    {{ status_names.get(status_lower, tour.statusName | default(tour.status)) }}
+                                </span>
+                            </td>
+                            <td>{{ tour.price | default(0) }} грн</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('tours_detail', id=tour.id) }}" class="btn btn-outline-light" title="Переглянути">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin_edit_tour', id=tour.id) }}" class="btn btn-edit" title="Редагувати">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ url_for('admin_delete_tour', id=tour.id) }}" method="POST" 
+                                          class="d-inline" onsubmit="return confirm('Видалити екскурсію {{ tour.name }}?');">
+                                        <button type="submit" class="btn btn-delete" title="Видалити">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4">
+                                Екскурсій не знайдено
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

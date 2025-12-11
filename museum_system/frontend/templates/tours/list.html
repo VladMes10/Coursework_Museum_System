@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Екскурсії - Музейна система{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-map me-2" style="color: var(--accent-primary);"></i>
+            Екскурсії
+        </h2>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_create_tour') }}" class="btn btn-accent">
+            <i class="bi bi-plus-circle me-2"></i>Створити екскурсію
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Фільтри -->
+    <div class="card glass-card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="searchTours" placeholder="Пошук екскурсій...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterStatus">
+                        <option value="">Всі статуси</option>
+                        <option value="scheduled">Заплановано</option>
+                        <option value="in_progress">Йде</option>
+                        <option value="completed">Завершено</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="sortTours">
+                        <option value="date">За датою</option>
+                        <option value="price">За ціною</option>
+                        <option value="duration">За тривалістю</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <span class="text-muted">Знайдено: <strong id="toursCount">{{ tours|length }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if tours %}
+    <div class="row g-4" id="toursList">
+        {% for tour in tours %}
+        <div class="col-md-6 col-lg-4 tour-card" 
+             data-name="{{ tour.name | lower }}"
+             data-status="{{ tour.status | lower }}"
+             data-price="{{ tour.price | default(0) }}"
+             data-duration="{{ tour.duration }}">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">{{ tour.name }}</h5>
+                        {% set status_lower = tour.status | lower %}
+                        {% set status_colors = {'scheduled': 'success', 'in_progress': 'warning', 'completed': 'secondary', 'cancelled': 'danger'} %}
+                        {% set status_names = {'scheduled': 'Заплановано', 'in_progress': 'Йде', 'completed': 'Завершено', 'cancelled': 'Скасовано'} %}
+                        <span class="badge bg-{{ status_colors.get(status_lower, 'secondary') }}">
+                            {{ status_names.get(status_lower, tour.statusName | default(tour.status)) }}
+                        </span>
+                    </div>
+                    
+                    {% if tour.description %}
+                    <p class="card-text text-muted small mb-3">{{ tour.description | truncate(80) }}</p>
+                    {% endif %}
+                    
+                    <div class="tour-info">
+                        <div class="info-row">
+                            <i class="bi bi-person-badge"></i>
+                            <span>{{ tour.guide | default('Не визначено') }}</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="bi bi-clock"></i>
+                            <span>{{ tour.duration }} хв</span>
+                        </div>
+                        {% if tour.dateTime %}
+                        <div class="info-row">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>{{ tour.dateTime }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-row">
+                            <i class="bi bi-people"></i>
+                            <span>{{ tour.visitorIds|length if tour.visitorIds else tour.currentParticipants|default(0) }} / {{ tour.maxParticipants }} учасників</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary">
+                        <span class="tour-price">
+                            {% if tour.price %}
+                            {{ tour.price }} грн
+                            {% else %}
+                            Безкоштовно
+                            {% endif %}
+                        </span>
+                        <a href="{{ url_for('tours_detail', id=tour.id) }}" class="btn btn-sm btn-accent">
+                            <i class="bi bi-arrow-right me-1"></i>Детальніше
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card glass-card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-map" style="font-size: 5rem; color: var(--text-secondary);"></i>
+            <h4 class="mt-4 mb-3">Екскурсій поки немає</h4>
+            <p class="text-muted mb-4">Незабаром тут з'являться цікаві екскурсії</p>
+            {% if is_admin %}
+            <a href="{{ url_for('admin_create_tour') }}" class="btn btn-accent">
+                <i class="bi bi-plus-circle me-2"></i>Створити першу екскурсію
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .tour-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+    
+    .info-row i {
+        color: var(--accent-primary);
+        width: 20px;
+    }
+    
+    .tour-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+    
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--glass-border);
+        color: var(--text-secondary);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchTours');
+    const filterStatus = document.getElementById('filterStatus');
+    const tourCards = document.querySelectorAll('.tour-card');
+    const toursCount = document.getElementById('toursCount');
+    
+    function filterTours() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusFilter = filterStatus.value;
+        let visibleCount = 0;
+        
+        tourCards.forEach(card => {
+            const name = card.dataset.name;
+            const status = card.dataset.status;
+            
+            const matchesSearch = name.includes(searchTerm);
+            const matchesStatus = !statusFilter || status === statusFilter;
+            
+            if (matchesSearch && matchesStatus) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        toursCount.textContent = visibleCount;
+    }
+    
+    searchInput.addEventListener('input', filterTours);
+    filterStatus.addEventListener('change', filterTours);
+});
+</script>
+{% endblock %}

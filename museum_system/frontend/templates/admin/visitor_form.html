@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редагувати' if visitor else 'Створити' }} відвідувача - Адмін{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Адмін</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin_visitors') }}">Відвідувачі</a></li>
+            <li class="breadcrumb-item active">{{ 'Редагувати' if visitor else 'Створити' }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-{{ 'pencil' if visitor else 'person-plus' }} me-2"></i>
+                        {{ 'Редагувати відвідувача' if visitor else 'Новий відвідувач' }}
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Ім'я *</label>
+                                <input type="text" name="name" class="form-control" 
+                                       value="{{ visitor.name if visitor else '' }}" required
+                                       placeholder="Введіть ім'я">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Email *</label>
+                                <input type="email" name="email" class="form-control" 
+                                       value="{{ visitor.email if visitor else '' }}" required
+                                       placeholder="email@example.com">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" name="phone" class="form-control" 
+                                       value="{{ visitor.phone if visitor else '' }}"
+                                       placeholder="+380XXXXXXXXX">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Тип відвідувача</label>
+                                {% set type_upper = visitor.type | upper if visitor and visitor.type else 'REGULAR' %}
+                                <select name="type" class="form-select">
+                                    <option value="REGULAR" {{ 'selected' if type_upper == 'REGULAR' else '' }}>Звичайний</option>
+                                    <option value="STUDENT" {{ 'selected' if type_upper == 'STUDENT' else '' }}>Студент</option>
+                                    <option value="PENSIONER" {{ 'selected' if type_upper == 'PENSIONER' else '' }}>Пенсіонер</option>
+                                    <option value="CHILD" {{ 'selected' if type_upper == 'CHILD' else '' }}>Дитина</option>
+                                    <option value="VIP" {{ 'selected' if type_upper == 'VIP' else '' }}>VIP</option>
+                                    <option value="GROUP" {{ 'selected' if type_upper == 'GROUP' else '' }}>Група</option>
+                                </select>
+                            </div>
+                            
+                            {% if visitor and visitor.tourIds %}
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-signpost me-2"></i>
+                                    Зареєстрований на екскурсій: <strong>{{ visitor.tourIds|length }}</strong>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>{{ 'Зберегти' if visitor else 'Створити' }}
+                            </button>
+                            <a href="{{ url_for('admin_visitors') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-2"></i>Скасувати
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
